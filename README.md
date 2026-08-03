@@ -297,6 +297,10 @@ python run_tests.py     # all three suites must pass
 
 Every non-trivial change leaves one runnable assertion behind. No test framework, and no plan to add one.
 
+## 📬 Feedback
+
+Suggestions for improvements, or run into a bug? Email **[spradeep0245@gmail.com](mailto:spradeep0245@gmail.com)** and it'll be looked at as soon as possible.
+
 ## 📄 License
 
 **GNU General Public License v3.0 or later.** Copyright (C) 2026 Pradeep Sriramula.
