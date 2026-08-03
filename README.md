@@ -299,7 +299,7 @@ Every non-trivial change leaves one runnable assertion behind. No test framework
 
 ## 📬 Feedback
 
-Suggestions for improvements, or run into a bug? Email **[spradeep0245@gmail.com](mailto:spradeep0245@gmail.com)** and it'll be looked at as soon as possible.
+Suggestions for improvements, or run into a bug? **[Email](mailto:spradeep0245@gmail.com)** and it'll be looked at as soon as possible.
 
 ## 📄 License
 
