@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>sample</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#faf9f5;--panel:#fffefb;--text:#191917;--muted:#73716b;--line:#e7e4db;
+  --accent:#c96442;--code:#f2f0e9;--shadow:0 1px 2px rgba(25,25,23,.05);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#1f1e1d;--panel:#262624;--text:#f0eee6;--muted:#a09d95;--line:#37352f;
+    --accent:#e08363;--code:#2b2a27;--shadow:none;
+  }
+}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:ui-sans-serif,-apple-system,"Segoe UI Variable Text","Segoe UI",
+    Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:16.5px;line-height:1.68;letter-spacing:-.003em;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:46rem;margin:0 auto;padding:3.5rem 1.25rem 7rem}
+header{border-bottom:1px solid var(--line);padding-bottom:1.5rem;margin-bottom:.5rem}
+h1.title{font-size:1.65rem;line-height:1.3;font-weight:600;letter-spacing:-.018em;margin:0 0 .5rem}
+.meta{color:var(--muted);font-size:.83rem;letter-spacing:.01em}
+.meta a{color:var(--muted)}
+.msg{margin:2.25rem 0}
+.who{
+  font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.09em;
+  color:var(--muted);margin-bottom:.6rem;display:flex;gap:.6rem;align-items:baseline;
+}
+.who .when{font-weight:400;text-transform:none;letter-spacing:.01em;opacity:.75}
+.msg.user .body{
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:1.05rem 1.2rem;box-shadow:var(--shadow);
+}
+.body>*:first-child{margin-top:0}
+.body>*:last-child{margin-bottom:0}
+p{margin:0 0 1rem}
+h1,h2,h3,h4{line-height:1.35;letter-spacing:-.012em;margin:1.8rem 0 .7rem;font-weight:600}
+h1{font-size:1.4rem}h2{font-size:1.2rem}h3{font-size:1.05rem}h4{font-size:.95rem}
+ul,ol{margin:0 0 1rem;padding-left:1.35rem}
+li{margin:.3rem 0}
+blockquote{
+  margin:1rem 0;padding:.1rem 0 .1rem 1rem;border-left:2px solid var(--line);color:var(--muted);
+}
+hr{border:0;border-top:1px solid var(--line);margin:2rem 0}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid transparent}
+a:hover{border-bottom-color:var(--accent)}
+code{
+  font-family:ui-monospace,"Cascadia Code",Consolas,"SF Mono",Menlo,monospace;
+  font-size:.86em;background:var(--code);padding:.13em .38em;border-radius:5px;
+}
+pre{
+  background:var(--code);border:1px solid var(--line);border-radius:11px;
+  padding:.9rem 1.05rem;overflow-x:auto;margin:0 0 1rem;line-height:1.55;
+}
+pre code{background:none;padding:0;font-size:.845em}
+.scroll{overflow-x:auto;margin:0 0 1rem}
+table{border-collapse:collapse;font-size:.92em;min-width:100%}
+th,td{border:1px solid var(--line);padding:.5rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--code);font-weight:600}
+details{margin:0 0 .55rem;border-left:2px solid var(--line);padding-left:.95rem}
+details[open]{padding-bottom:.35rem;margin-bottom:1rem}
+summary{
+  cursor:pointer;color:var(--muted);font-size:.82rem;letter-spacing:.01em;
+  list-style:none;padding:.2rem 0;transition:color .12s ease;
+}
+summary:hover{color:var(--text)}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";display:inline-block;width:1.1em;font-size:.9em}
+details[open]>summary::before{content:"▾"}
+details .inner{color:var(--muted);font-size:.95em;padding-top:.5rem}
+details pre{margin-top:.5rem;max-height:26rem;overflow:auto}
+.cards{list-style:none;margin:1.5rem 0 0;padding:0}
+.cards li{margin:0 0 .65rem}
+.cards a{
+  display:block;background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  padding:.85rem 1.05rem;color:var(--text);box-shadow:var(--shadow);
+}
+.cards a:hover{border-color:var(--accent)}
+.cards .t{font-weight:550;letter-spacing:-.008em}
+.cards .m{color:var(--muted);font-size:.8rem;margin-top:.2rem}
+footer{margin-top:4rem;padding-top:1.25rem;border-top:1px solid var(--line);
+  color:var(--muted);font-size:.78rem}
+</style>
+</head><body><div class="wrap">
+<header><h1 class="title">sample</h1><div class="meta">2 conversations</div></header><ul class="cards"><li><a href="conversation.html"><div class="t">Designing the cache invalidation strategy</div><div class="m">2026-07-28 &middot; 3 messages</div></a></li><li><a href="conversation.html"><div class="t">Debouncing a file watcher</div><div class="m">2026-07-27 &middot; 4 messages</div></a></li></ul>
+<footer>Pulled by recall - complete and verified against the source.</footer>
+</div></body></html>

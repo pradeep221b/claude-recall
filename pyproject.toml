@@ -1,0 +1,24 @@
+[project]
+name = "recall-chat"
+version = "1.0.0"
+description = "Pull claude.ai conversations into local markdown and a readable page, verified."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "GPL-3.0-or-later"
+authors = [{ name = "Pradeep Sriramula" }]
+keywords = ["claude", "claude-ai", "claude-code", "mcp", "conversations", "export"]
+dependencies = ["playwright>=1.49"]
+
+[project.urls]
+Homepage = "https://github.com/pradeep221b/claude-recall"
+Issues = "https://github.com/pradeep221b/claude-recall/issues"
+
+[project.scripts]
+recall = "recall.cli:main"
+
+[build-system]
+requires = ["setuptools>=78"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["recall"]

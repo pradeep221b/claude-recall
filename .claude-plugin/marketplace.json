@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "recall",
+  "owner": { "name": "Pradeep Sriramula", "url": "https://github.com/pradeep221b" },
+  "description": "Pull a past claude.ai conversation into Claude Code, complete and verified.",
+  "plugins": [
+    {
+      "name": "recall",
+      "source": "./",
+      "description": "Find a claude.ai conversation by title, project or date and pull only that one into the session as markdown.",
+      "category": "productivity",
+      "tags": ["context", "conversations", "import", "markdown"]
+    }
+  ]
+}

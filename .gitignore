@@ -1,0 +1,25 @@
+# Pulled conversations are your data, never the repo's.
+chats/
+.claude/
+.recall-index.json
+*.raw.json
+*.tools.md
+
+# A pulled conversation is "YYYY-MM-DD - Title.md" and lands wherever you ran
+# the command, so the shape itself is ignored anywhere in the tree.
+20??-??-?? - *.md
+20??-??-?? - *.html
+
+# The session IS the account.
+session.bin
+session.json
+profile/
+*cookies*.json
+.env
+
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.egg-info/
+.venv/

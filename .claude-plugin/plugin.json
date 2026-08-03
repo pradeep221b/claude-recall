@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "recall",
+  "displayName": "Recall",
+  "version": "1.0.0",
+  "description": "Find a past claude.ai conversation and pull it into this session as verified markdown plus a readable page. No browser after login, nothing downloaded until you pick it.",
+  "author": { "name": "Pradeep Sriramula", "url": "https://github.com/pradeep221b" },
+  "homepage": "https://github.com/pradeep221b/claude-recall",
+  "repository": "https://github.com/pradeep221b/claude-recall",
+  "license": "GPL-3.0-or-later",
+  "keywords": ["claude.ai", "context", "conversations", "markdown", "import"]
+}
