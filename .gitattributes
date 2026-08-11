@@ -1,0 +1,7 @@
+# bin/recall is run by /bin/sh. A CRLF checkout makes the shebang `#!/bin/sh\r`
+# and every POSIX shell answers "bad interpreter" - so pin it to LF regardless
+# of the committer's core.autocrlf. The .cmd twin is the opposite case.
+* text=auto
+bin/recall text eol=lf
+*.sh text eol=lf
+bin/recall.cmd text eol=crlf

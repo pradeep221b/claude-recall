@@ -87,7 +87,14 @@ In Claude Code:
 /plugin install recall@recall
 ```
 
-Restart Claude Code, then `recall login` once from a terminal. No path to configure — the launcher finds your Python itself.
+Restart Claude Code, then in any terminal:
+
+```bash
+pip install playwright && playwright install chromium   # sign-in window only
+recall login
+```
+
+`recall` is on your `PATH` because Claude Code adds a plugin's `bin/` to it — no clone, no `pip install -e .`, no path to configure. The launcher finds your Python itself. Nothing after `login` starts a browser, so the playwright install is one-time and only for that window.
 
 ### MCP server only
 
@@ -119,6 +126,7 @@ recall login                          # once (and again if the session expires)
 recall pick                           # interactive: search, then choose
 recall list -n 100                    # newest 100
 recall list -q rag                    # titles containing "rag"
+recall list -q "skill design"         # every word, any order; matches "Designing the skill"
 recall list -p Kaggle                 # one project
 recall list --on 2026-07-27           # one day (also: today, yesterday)
 recall list --since 2026-07-01 --until 2026-07-15
@@ -131,6 +139,9 @@ recall pull -p Kaggle                 # a whole project
 recall pull --all                     # everything
 recall pull 4 --out ./notes           # default is ./chats
 ```
+
+> [!NOTE]
+> The CLI writes to `./chats` and the MCP server writes to `.claude/recall` in the project. Different defaults on purpose — the CLI is a standalone tool run from anywhere, the server writes into whichever project Claude Code has open. `--out` / `out_dir` overrides either.
 
 Filters work on `list`, `pick` and `pull`, and they combine. They're free — project and timestamps already ride along in the conversation list.
 
