@@ -224,7 +224,17 @@ def get_json_many(urls, workers=16):
 @contextmanager
 def _browser():
     """A visible Chromium on a throwaway-ish profile, used only to sign in."""
-    from playwright.sync_api import sync_playwright
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError as e:
+        # Installing the plugin does not run pip, so this is the first thing a
+        # plugin user hits. A bare ModuleNotFoundError tells them nothing.
+        raise SystemExit(
+            "recall login needs playwright (only for the sign-in window):\n"
+            "    pip install playwright\n"
+            "    playwright install chromium\n"
+            "Then run `recall login` again. Nothing after login uses a browser."
+        ) from e
 
     PROFILE_DIR.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as pw:

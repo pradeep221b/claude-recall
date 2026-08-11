@@ -54,6 +54,18 @@ playwright install chromium      # once per machine, for login only
     `bin/run.mjs`, which resolves Python off `PATH` (skipping the working
     directory) and starts `bin/_server.py` with `-I -S`. Never require the user
     to configure an interpreter path, and never start the server with `-m`.
+11. **A row number resolves against the list it was counted against.** Numbers
+    are positions in a newest-first list, so one new conversation shifts all of
+    them. `list_chats` pins `BACKEND.numbered`; `pick_chats` converts to uuids
+    *before* the picker's answer is used, because `ask()` keeps serving other
+    requests while the dialog blocks on a human. Never re-derive a number from
+    a fresh `titles()` call — that hands back the wrong conversation silently.
+12. **`recall` has to exist as a command.** Installing the plugin never runs
+    pip, so there is no console script; `bin/recall` + `bin/recall.cmd` are what
+    put it on `PATH` (Claude Code adds a plugin's `bin/`). They start
+    `bin/_cli.py` **without `-S`** — `recall login` imports playwright, and the
+    server's `-S` would hide it. Delete either file and `recall login`, the only
+    way into the tool, becomes a dead end for every plugin user.
 
 ## The security budget
 

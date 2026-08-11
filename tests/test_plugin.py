@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
 
 
 def load(path):
@@ -41,6 +42,37 @@ def test_launcher_is_cross_platform_and_needs_no_configuration():
     for flag in ("-I", "-S"):
         assert '"%s"' % flag in shim, "python must start isolated (%s)" % flag
     assert "process.cwd()" in shim, "PATH lookup must skip the working directory"
+
+
+def test_recall_command_exists_for_both_shells():
+    """`recall login` is the only way in, so the command has to actually exist.
+
+    Installing the plugin never runs pip, so there is no console script. Claude
+    Code puts bin/ on PATH instead - one file per shell family, npm-style.
+    """
+    for name in ("recall", "recall.cmd"):
+        assert (ROOT / "bin" / name).exists(), "%s missing - `recall login` is a dead end" % name
+    assert "_cli.py" in (ROOT / "bin" / "recall").read_text(encoding="utf-8")
+    assert "_cli.py" in (ROOT / "bin" / "recall.cmd").read_text(encoding="utf-8")
+    boot = (ROOT / "bin" / "_cli.py").read_text(encoding="utf-8")
+    assert "-S" not in (ROOT / "bin" / "recall").read_text(encoding="utf-8"), (
+        "-S hides site-packages, and `recall login` needs playwright")
+    assert "from recall.cli import main" in boot, "the shim must run the CLI"
+    assert "runpy" not in boot and '"-m"' not in boot, (
+        "-m would put the working directory first on sys.path")
+
+
+def test_one_version_string():
+    """Users only get an update when plugin.json's version changes - so every
+    other copy of it has to move at the same time."""
+    from recall import __version__
+    manifest = load(ROOT / ".claude-plugin" / "plugin.json")
+    server = (ROOT / "recall" / "mcp_server.py").read_text(encoding="utf-8")
+    pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    assert manifest["version"] == __version__, (manifest["version"], __version__)
+    assert 'version = "%s"' % __version__ in pyproject, __version__
+    assert '"version": __version__' in server, (
+        "serverInfo must not carry a second hand-typed version")
 
 
 def test_bootstrap_refuses_a_shadowing_package(tmp=None):
@@ -79,4 +111,6 @@ if __name__ == "__main__":
     test_launcher_is_cross_platform_and_needs_no_configuration()
     test_bootstrap_refuses_a_shadowing_package()
     test_skill_is_discoverable_and_warns_about_injection()
-    print("ok - 4 plugin checks passed")
+    test_recall_command_exists_for_both_shells()
+    test_one_version_string()
+    print("ok - 6 plugin checks passed")

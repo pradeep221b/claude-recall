@@ -28,7 +28,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import api, render, select, verify
+from . import __version__, api, render, select, verify
 from . import html as htmlpage
 from .session import NotLoggedIn, ProfileBusy
 
@@ -86,6 +86,11 @@ class Backend:
     def __init__(self):
         self.org = None
         self.cache = (0.0, [])
+        # The exact list the last set of row numbers was counted against.
+        # Numbers are positions in a newest-first list, so one new conversation
+        # on claude.ai shifts every one of them. pull_chats must resolve against
+        # what the user was shown, not against a list refreshed since.
+        self.numbered = []
 
     def org_uuid(self):
         if self.org is None:
@@ -134,7 +139,7 @@ def tool_list_chats(query=None, project=None, on=None, since=None, until=None,
     # context window; the picker's design is ten rows and a filter.
     limit = max(1, min(int(limit or 20), MAX_LIST))
     offset = max(0, int(offset or 0))
-    items = BACKEND.titles()
+    items = BACKEND.numbered = BACKEND.titles()
     rows = select.rows(items, query, project, start, end)
     window = rows[offset: offset + limit]
     if not window:
@@ -210,7 +215,10 @@ def tool_pick_chats(query=None, project=None, on=None, since=None, until=None,
     if error:
         return error
     where = select.describe(query, project, start, end)
-    all_rows = select.rows(BACKEND.titles(), query, project, start, end)
+    # Pin the list too: the dialog shows row numbers, and the user may cancel it
+    # and then ask for "number 3 from that list" in the next turn.
+    items = BACKEND.numbered = BACKEND.titles()
+    all_rows = select.rows(items, query, project, start, end)
     rows, total = all_rows[:PICK_ROWS], len(all_rows)
     if not rows:
         return ("Nothing %s. Try another term or day, or call pick_chats with no "
@@ -234,7 +242,11 @@ def tool_pick_chats(query=None, project=None, on=None, since=None, until=None,
         return "%s. Nothing pulled - the picker showed:\n%s" % (error, _listing(rows))
     if not picked:
         return "Nothing typed - nothing pulled."
-    return tool_pull_chats(sorted(picked), out_dir)
+    # Hand over uuids, not numbers. The dialog blocks on a human, and while it
+    # is open `ask()` still answers other requests - so by the time this line
+    # runs the title list may have moved under the numbers the user just read.
+    by_number = {n: it["uuid"] for n, it in rows}
+    return tool_pull_chats([by_number[n] for n in sorted(picked)], out_dir)
 
 
 def tool_pull_chats(chats, out_dir=None):
@@ -247,7 +259,7 @@ def tool_pull_chats(chats, out_dir=None):
     out, error = _resolve_out(out_dir)
     if error:
         return error
-    items = BACKEND.titles()
+    items = BACKEND.numbered or BACKEND.titles()
     uuids = []
     for c in chats:
         if isinstance(c, int) or (isinstance(c, str) and c.strip().isdigit()):
@@ -387,7 +399,7 @@ def handle(msg):
         result = {
             "protocolVersion": params.get("protocolVersion", PROTOCOL),
             "capabilities": {"tools": {}},
-            "serverInfo": {"name": "recall", "version": "0.7.0"},
+            "serverInfo": {"name": "recall", "version": __version__},
         }
     elif method == "tools/list":
         result = {"tools": [{k: v for k, v in t.items() if k != "handler"}
@@ -397,10 +409,12 @@ def handle(msg):
         try:
             text = call_tool(params.get("name"), params.get("arguments"))
             result = {"content": [{"type": "text", "text": text}]}
-        except NotLoggedIn:
+        except NotLoggedIn as e:
             result = {"content": [{"type": "text", "text":
-                      "Not signed in to claude.ai. Run `recall login` in a terminal once."}],
-                      "isError": True}
+                      "Not signed in to claude.ai (%s). Run `recall login` in a "
+                      "terminal once - the plugin puts that command on PATH. "
+                      "Signing in is the user's job; do not try to do it here."
+                      % e}], "isError": True}
         except ProfileBusy as e:
             result = {"content": [{"type": "text", "text": str(e)}], "isError": True}
         except verify.VerifyError as e:

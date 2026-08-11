@@ -1,6 +1,6 @@
 [project]
 name = "recall-chat"
-version = "1.0.0"
+version = "1.0.1"
 description = "Pull claude.ai conversations into local markdown and a readable page, verified."
 readme = "README.md"
 requires-python = ">=3.10"

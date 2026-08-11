@@ -1,0 +1,14 @@
+#!/bin/sh
+# The `recall` command for POSIX shells, including Git Bash on Windows.
+#
+# Claude Code puts a plugin's bin/ on PATH, so this is what makes `recall login`
+# work for someone who installed the plugin and never cloned the repo. Without
+# it the MCP server's "run `recall login`" is a dead end.
+#
+# -E ignores PYTHONPATH; site-packages stays, because login needs playwright.
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+for py in python3 python py; do
+  command -v "$py" >/dev/null 2>&1 && exec "$py" -E -B "$here/_cli.py" "$@"
+done
+echo "recall: no Python found on PATH. Install Python 3.10+ and retry." >&2
+exit 1

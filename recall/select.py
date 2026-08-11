@@ -5,9 +5,19 @@ run this, so a rule added here shows up in all three at once. Filtering is pure
 metadata: the list endpoint already carries title, project and both timestamps,
 so none of this costs a request or touches a transcript.
 """
+import re
 from datetime import date, datetime, timedelta
+from functools import lru_cache
 
 from .render import clean_iso
+
+
+@lru_cache(maxsize=256)
+def _WORD(word):
+    """A query word has to start a word in the title - 'dock' finds 'docker',
+    '7' does not find '17'. Anchoring only the front keeps prefix search, which
+    is what people actually type; anchoring both ends would lose it."""
+    return re.compile(r"(?<!\w)" + re.escape(word))
 
 
 def parse_date(text):
@@ -40,8 +50,15 @@ def days_of(item):
 
 
 def matches(item, query=None, project=None, since=None, until=None):
-    if query and query.lower() not in (item.get("name") or "").lower():
-        return False
+    if query:
+        # Every word, in any order. One substring meant "designed the skill"
+        # missed "Skill design session" - and the model phrases a query the way
+        # the user said it, not the way the title was auto-generated.
+        # ponytail: no stemming, no fuzz. Titles are short; word order is the
+        # only thing that actually differs.
+        name = (item.get("name") or "").lower()
+        if any(not _WORD(word).search(name) for word in str(query).lower().split()):
+            return False
     if project and project.lower() not in project_of(item).lower():
         return False
     if since or until:

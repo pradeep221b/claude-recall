@@ -138,6 +138,94 @@ def test_bulk_export_is_capped():
     text = mod.tool_pull_chats(list(range(1, mod.MAX_PULL + 2)))
     assert "Refused" in text and str(mod.MAX_PULL) in text, text
 
+
+def test_numbers_survive_a_new_conversation():
+    """A row number must keep meaning the conversation the user was shown.
+
+    The list is newest-first, so one new chat on claude.ai shifts every number.
+    list_chats and pick_chats both pin the list they counted against, and
+    pick_chats additionally resolves to uuids before the picker's answer is
+    used - the dialog blocks on a human and `ask()` keeps serving requests.
+    """
+    import time as _time
+
+    from recall import mcp_server as mod
+
+    saved = (mod.BACKEND.titles, mod.BACKEND.org_uuid, mod.BACKEND.cache,
+             mod.BACKEND.numbered, mod.api.get_conversations, mod.ask,
+             mod.CLIENT_ELICITS)
+    try:
+        _check_numbering(mod)
+    finally:   # this test patches the module; leaving it patched breaks the rest
+        (mod.BACKEND.titles, mod.BACKEND.org_uuid, mod.BACKEND.cache,
+         mod.BACKEND.numbered, mod.api.get_conversations, mod.ask,
+         mod.CLIENT_ELICITS) = saved
+
+
+def _check_numbering(mod):
+    import time as _time
+
+    def chat(tag, name, day):
+        # real uuids: pick_chats hands uuids straight to pull_chats, which reads
+        # them with UUID_RE - a made-up id would pass this test and hide that
+        return {"uuid": "0000000%s-1111-2222-3333-444444444444" % tag,
+                "name": name, "project": None,
+                "created_at": "2026-07-%02dT10:00:00.000000Z" % day,
+                "updated_at": "2026-07-%02dT10:00:00.000000Z" % day}
+
+    alpha = chat("a", "alpha", 3)["uuid"]
+    before = [chat("a", "alpha", 3), chat("b", "beta", 2)]
+    mod.BACKEND.cache = (_time.time(), before)
+    listed = mod.tool_list_chats(limit=5)
+    assert "   1  " in listed and "alpha" in listed, listed
+
+    # someone starts a new chat; the cache expires; position 1 is now the new one
+    after = [chat("9", "just started", 9)] + before
+    mod.BACKEND.cache = (0.0, after)
+    mod.BACKEND.titles = lambda refresh=False: after
+
+    pulled = []
+    mod.api.get_conversations = lambda org, uuids: [pulled.extend(uuids)] and []
+    mod.BACKEND.org_uuid = lambda: "org"
+    mod.tool_pull_chats([1])
+    assert pulled == [alpha], (
+        "number 1 resolved to %s - the user was shown 'alpha'" % pulled)
+
+    # the picker path: uuids are captured before the dialog's answer is used
+    mod.CLIENT_ELICITS = True
+    mod.ask = lambda message, schema: {"action": "accept",
+                                       "content": {"numbers": "2"}}
+    pulled.clear()
+    mod.tool_pick_chats()
+    assert pulled == [alpha], (
+        "picker row 2 of the new list is 'alpha'; pulled %s" % pulled)
+
+    # ...and a number from a picker the user cancelled still means what it showed
+    mod.BACKEND.numbered = []
+    mod.ask = lambda message, schema: {"action": "cancel"}
+    mod.tool_pick_chats()
+    mod.BACKEND.titles = lambda refresh=False: [chat("z", "newer still", 9)] + after
+    pulled.clear()
+    mod.tool_pull_chats([2])
+    assert pulled == [alpha], (
+        "number 2 from the cancelled picker resolved to %s" % pulled)
+
+
+def test_query_matches_words_in_any_order():
+    from recall import select
+
+    items = [{"uuid": "u1", "name": "Designing the compression skill",
+              "created_at": "2026-07-01T10:00:00Z", "updated_at": "2026-07-01T10:00:00Z"}]
+    assert select.rows(items, "compression skill"), "plain substring must still work"
+    assert select.rows(items, "skill compression"), "word order must not matter"
+    assert select.rows(items, "SKILL Designing"), "case must not matter"
+    assert not select.rows(items, "skill docker"), "every word has to be there"
+    assert select.rows(items, "compress"), "a prefix still works"
+    numbered = [{"uuid": "u", "name": "topic 17",
+                 "created_at": "2026-07-01T10:00:00Z", "updated_at": "2026-07-01T10:00:00Z"}]
+    assert not select.rows(numbered, "topic 7"), "a word must not match inside another"
+
+
 if __name__ == "__main__":
     test_handshake_and_tools()
     test_unknown_method_and_bad_tool()
@@ -145,4 +233,6 @@ if __name__ == "__main__":
     test_picker_schema_and_fallback()
     test_writes_are_confined_to_the_project()
     test_bulk_export_is_capped()
-    print("ok - 6 protocol and boundary checks passed")
+    test_query_matches_words_in_any_order()
+    test_numbers_survive_a_new_conversation()      # last: it monkeypatches BACKEND
+    print("ok - 8 protocol and boundary checks passed")
